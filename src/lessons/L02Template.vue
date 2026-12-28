@@ -39,11 +39,14 @@ function greet(name) {
   <p :class="{ active: isActive }">isActive が true のとき、この文字は緑色・太字になります。</p>
   <!-- :style でスタイルも動的に変えられる -->
   <p :style="{ fontSize: fontSize + 'px' }">この文字のサイズは {{ fontSize }}px です。</p>
+  <p style="font-weight: 700; color: red;">{{ fontSize > 30 ? '大きすぎ' : ''}}</p>
   <button :disabled="!isActive">isActive が false だと押せないボタン</button>
 
   <h2>3. イベント（@）</h2>
   <button @click="sayHello">挨拶する</button>
   <button @click="greet('田中')">田中さんに挨拶</button>
+  <button @click="greet('佐藤')">佐藤さんに挨拶</button>
+  <button @dblclick="greet('鈴木')">鈴木さんに挨拶</button>
   <button @click="isActive = !isActive">isActive を切り替え（今：{{ isActive }}）</button>
   <button @click="fontSize += 2">文字を大きく</button>
   <button @click="fontSize -= 2">文字を小さく</button>

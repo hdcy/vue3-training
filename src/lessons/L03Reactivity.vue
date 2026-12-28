@@ -11,13 +11,15 @@ import { ref, reactive } from 'vue'
 const count = ref(0)
 
 function increment() {
-  count.value++ // script の中では .value が必要
+  count++ // script の中では .value が必要
+  console.log(count);
 }
 
 // --- reactive ---
 const user = reactive({
   name: '山田 太郎',
-  age: 25
+  age: 25,
+  department: '開発部'
 })
 
 function birthday() {
@@ -25,11 +27,11 @@ function birthday() {
 }
 
 // --- NG 例：ただの変数は画面に反映されない ---
-let plainCount = 0
+let plainCount = ref(0);
 
 function incrementPlain() {
-  plainCount++
-  console.log('plainCount =', plainCount) // 値は増えているが画面は変わらない
+  plainCount.value++
+  console.log('plainCount =', plainCount.value) // 値は増えているが画面は変わらない
 }
 
 // --- 配列も ref で扱える ---
@@ -45,13 +47,14 @@ function addLog() {
 
   <h2>1. ref</h2>
   <p>count：{{ count }}</p>
-  <button @click="increment">+1（関数で）</button>
+  <button :disabled="count >= 10" @click="increment">+1（関数で）</button>
   <!-- template では .value を付けない -->
   <button @click="count--">-1（その場で）</button>
   <button @click="count = 0">リセット</button>
 
   <h2>2. reactive</h2>
   <p>{{ user.name }}（{{ user.age }} 歳）</p>
+  <p>部署：{{ user.department }} </p>
   <button @click="birthday">誕生日（+1 歳）</button>
 
   <h2>3. NG 例：ただの変数</h2>
