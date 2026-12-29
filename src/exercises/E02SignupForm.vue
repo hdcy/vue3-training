@@ -29,11 +29,15 @@ const result = ref(null)
 //   例）{ name: '名前を入力してください', agree: '利用規約に同意してください' }
 const errors = computed(() => {
   const e = {}
+  if(!form.value.name.trim().length) e.name = '名前を入力してください';
+  if(!form.value.email.includes('@')) e.email = 'メールアドレスの形式が正しくありません';
+  if(form.value.password.length < 8) e.password = 'パスワードは 8 文字以上にしてください';
+  if(!form.value.agree) e.agree = '利用規約に同意してください';
   return e
 })
 
 // TODO 2: errors にキーが 1 つもなければ true を返す computed（ヒント：Object.keys(...).length）
-const canSubmit = computed(() => false)
+const canSubmit = computed(() => Object.keys(errors.value).length === 0)
 
 function onSubmit() {
   if (!canSubmit.value) return
@@ -55,27 +59,31 @@ function onSubmit() {
   <form @submit.prevent="onSubmit" class="form">
     <label>
       名前
-      <input />
+      <input type="text" v-model.trim="form.name" />
+      <p class="error" v-if="errors.name">{{ errors.name }}</p>
     </label>
 
     <label>
       メールアドレス
-      <input type="email" />
+      <input type="email" v-model.trim="form.email" />
+      <p class="error" v-if="errors.email">{{ errors.email }}</p>
     </label>
 
     <label>
       パスワード（8 文字以上）
-      <input type="password" />
+      <input type="password" v-model="form.password" />
+      <p class="error" v-if="errors.password">{{ errors.password }}</p>
     </label>
 
     <label>
       プラン
-      <select>
+      <select v-model="form.plan">
         <option v-for="plan in plans" :key="plan.value" :value="plan.value">{{ plan.label }}</option>
       </select>
     </label>
 
-    <label class="inline"><input type="checkbox" /> 利用規約に同意する</label>
+    <label class="inline"><input type="checkbox" v-model="form.agree" />利用規約に同意する</label>
+    <p class="error" v-if="errors.agree">{{ errors.agree }}</p>
 
     <div><button type="submit" :disabled="!canSubmit">登録</button></div>
   </form>

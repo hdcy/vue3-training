@@ -13,6 +13,7 @@ const showDetail = ref(true)
 
 // --- リスト ---
 const fruits = ref(['りんご', 'バナナ', 'みかん'])
+const like_fruit = ref('');
 
 const members = ref([
   { id: 1, name: '佐藤', role: 'リーダー' },
@@ -36,10 +37,11 @@ function removeMember(id) {
   <h1>第4章 条件分岐とリスト描画</h1>
 
   <h2>1. v-if / v-else-if / v-else</h2>
-  <p>点数：{{ score }}</p>
+  <p>点数：{{ score = score > 100 ? 100 : score }}</p>
   <button @click="score -= 10">-10</button>
   <button @click="score += 10">+10</button>
-  <p v-if="score >= 80">評価：A（すばらしい！）</p>
+  <p v-if="score >= 100">評価：満点！</p>
+  <p v-else-if="score >= 80">評価：A（すばらしい！）</p>
   <p v-else-if="score >= 60">評価：B（合格）</p>
   <p v-else>評価：C（もう少し）</p>
 
@@ -48,6 +50,8 @@ function removeMember(id) {
   <p v-show="showDetail">ここが詳細です。開発者ツールで見ると、隠しても要素は残っています。</p>
 
   <h2>3. v-for（文字列の配列）</h2>
+  <input type="text" name="" id="" v-model="like_fruit">&nbsp;
+  <button @click="fruits.push(like_fruit)">追加</button>
   <ul>
     <!-- 2 つ目の引数 index で番号が取れる -->
     <li v-for="(fruit, index) in fruits" :key="fruit">{{ index + 1 }}. {{ fruit }}</li>
@@ -77,6 +81,7 @@ function removeMember(id) {
       </tr>
     </tbody>
   </table>
+  <p>全{{ members.length }}名</p>
   <p v-if="members.length === 0">メンバーがいません。</p>
 
   <h2>やってみよう</h2>

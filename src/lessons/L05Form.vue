@@ -15,6 +15,7 @@ const languages = ref([]) // チェックボックス複数 → 配列
 const gender = ref('')
 const prefecture = ref('東京都')
 const prefectures = ['北海道', '東京都', '神奈川県', '大阪府', '福岡県']
+const mail = ref('')
 
 const submitted = ref(null)
 
@@ -27,7 +28,8 @@ function onSubmit() {
     agree: agree.value,
     languages: languages.value,
     gender: gender.value,
-    prefecture: prefecture.value
+    prefecture: prefecture.value,
+    email: mail.value 
   }
 }
 
@@ -40,6 +42,7 @@ function resetForm() {
   gender.value = ''
   prefecture.value = '東京都'
   submitted.value = null
+  mail.value = ''
 }
 </script>
 
@@ -55,7 +58,7 @@ function resetForm() {
 
     <label>
       年齢（.number）
-      <input v-model.number="age" type="number" min="0" />
+      <input v-model="age" type="number" min="0" />
     </label>
     <p>来年は {{ age + 1 }} 歳（.number がないと文字列の連結になります）</p>
 
@@ -85,10 +88,15 @@ function resetForm() {
       </select>
     </label>
 
+    <label>
+      メールアドレス
+      <input v-model="mail" type="email" />
+    </label>
+
     <label class="inline"><input v-model="agree" type="checkbox" /> 利用規約に同意する</label>
 
     <div>
-      <button type="submit" :disabled="!agree">送信</button>
+      <button type="submit" :disabled="!agree || !name">送信</button>
       <button type="button" @click="resetForm">リセット</button>
     </div>
   </form>

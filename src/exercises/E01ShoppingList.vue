@@ -14,13 +14,23 @@ let nextId = 3
 
 // TODO 1: newItem が空（空白のみも含む）でなければ items に追加し、入力欄を空にする
 //         追加する形：{ id: nextId, name: 入力値, done: false }  追加後に nextId を 1 増やす
-function addItem() {}
+function addItem() {
+  if(!newItem.value) return;
+  items.value.push({
+    id: nextId++, 
+    name: newItem.value, 
+    done: false
+  });
+  newItem.value = '';
+}
 
 // TODO 2: 引数 id と一致するアイテムを items から削除する（ヒント：filter）
-function removeItem(id) {}
+function removeItem(id) {
+  items.value = items.value.filter((e)=>e.id !== id)
+}
 
 // TODO 3: done が false（未購入）のアイテムの数を返す computed にする
-const remainingCount = computed(() => 0)
+const remainingCount = computed(() => items.value.filter((e) => !e.done).length )
 </script>
 
 <template>
@@ -35,8 +45,8 @@ const remainingCount = computed(() => 0)
 
   <form @submit.prevent="addItem">
     <!-- TODO 4: v-model で newItem と結びつける -->
-    <input placeholder="例：たまご" />
-    <button type="submit">追加</button>
+    <input v-model.trim="newItem" placeholder="例：たまご"/>
+    <button type="submit" :disabled="!newItem">追加</button>
   </form>
 
   <p>未購入：{{ remainingCount }} 件</p>
@@ -48,11 +58,12 @@ const remainingCount = computed(() => 0)
         ・品名の span には、done が true のとき class "done" を付ける（:class）
         ・「削除」ボタンで removeItem(item.id) を呼ぶ
     -->
-    <li>
-      <input type="checkbox" />
-      <span>ここに品名</span>
-      <button>削除</button>
+    <li v-for="item in items" :key="item.id" >
+      <input v-model="item.done" type="checkbox"  />
+      <span :class="item.done ? 'done' : ''">{{ item.name }}</span>&nbsp;
+      <button @click="removeItem(item.id)">削除</button>
     </li>
+    <li v-if="items.length === 0">リストは空です</li>
   </ul>
 
   <!-- TODO 6（発展）: items が空のとき「リストは空です」と表示する -->

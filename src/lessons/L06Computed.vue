@@ -20,6 +20,7 @@ const subtotal = computed(() => {
 })
 const tax = computed(() => Math.floor(subtotal.value * taxRate))
 const total = computed(() => subtotal.value + tax.value)
+const totalQuantity = computed(() => items.value.reduce((s, i) => s + i.quantity,0))
 
 // 検索キーワードで絞り込む（v-for + v-if の代わりにこちらを使う）
 const keyword = ref('')
@@ -31,6 +32,7 @@ const filteredItems = computed(() => {
 const history = ref([])
 watch(keyword, (newValue, oldValue) => {
   history.value.unshift(`「${oldValue}」→「${newValue}」`)
+  if(history.value.length > 5) history.value.pop()
 })
 
 // 合計金額が 1,000 円を超えたら一度だけお知らせ
@@ -67,7 +69,7 @@ function yen(value) {
       </tr>
     </tbody>
   </table>
-  <p>小計：{{ yen(subtotal) }} ／ 消費税：{{ yen(tax) }} ／ <strong>合計：{{ yen(total) }}</strong></p>
+  <p>小計：{{ yen(subtotal) }} ／ 消費税：{{ yen(tax) }} ／ 数量の合計: {{ totalQuantity }} ／ <strong>合計：{{ yen(total) }}</strong><strong v-if="total > 2000"> ／ 割引後の金額：{{ yen(total * 0.9) }}</strong></p>
   <p v-if="notice" class="error">{{ notice }}</p>
 
   <h2>2. computed：絞り込み</h2>
