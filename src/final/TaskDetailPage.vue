@@ -6,6 +6,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTasks } from './useTasks.js'
+import { useTaskDates } from './useTaskDates.js'
 
 const props = defineProps({
   id: { type: String, required: true }
@@ -13,7 +14,9 @@ const props = defineProps({
 
 const router = useRouter()
 const { findTask } = useTasks()
+const { isOverdue } = useTaskDates()
 const task = computed(() => findTask(props.id))
+const overdue = computed(() => task.value && isOverdue(task.value))
 </script>
 
 <template>
@@ -24,10 +27,17 @@ const task = computed(() => findTask(props.id))
       <dt>状態</dt>
       <dd>{{ task.done ? '完了' : '未完了' }}</dd>
       <dt>期限</dt>
-      <dd>{{ task.dueDate || '期限なし' }}</dd>
+      <dd :class="{ overdue }">
+        {{ task.dueDate || '期限なし' }}<span v-if="overdue">（期限切れ）</span>
+      </dd>
       <dt>作成日時</dt>
       <dd>{{ new Date(task.createdAt).toLocaleString('ja-JP') }}</dd>
     </dl>
+    <div class="memo">
+      <label for="task-memo">メモ</label>
+      <small>自動保存</small>
+      <textarea id="task-memo" v-model="task.memo" rows="4" placeholder="メモを入力"></textarea>
+    </div>
   </template>
   <p v-else class="error">タスクが見つかりません。</p>
 
@@ -50,6 +60,28 @@ dt, dd {
 }
 dt {
   color: #586b7b;
+}
+.overdue {
+  color: #b03737;
+  font-weight: bold;
+}
+.memo {
+  margin-bottom: 20px;
+}
+.memo label {
+  font-weight: bold;
+}
+.memo small {
+  margin-left: 8px;
+  color: #586b7b;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  font: inherit;
+  resize: vertical;
 }
 button {
   padding: 8px 14px;

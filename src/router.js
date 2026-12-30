@@ -32,6 +32,7 @@ const routes = [
 
   // 第9章のデモ：一覧 → 詳細
   { path: '/router-demo', component: () => import('./lessons/router-demo/UserListView.vue') },
+  { path: '/about', component: () => import('./pages/AboutPage.vue') },
   // :id の部分が「ルートパラメータ」。props: true で id をコンポーネントの props として受け取れる
   { path: '/router-demo/:id', component: () => import('./lessons/router-demo/UserDetailView.vue'), props: true },
 

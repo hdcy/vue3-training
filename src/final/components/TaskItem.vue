@@ -1,6 +1,7 @@
 <script setup>
 defineProps({
-  task: { type: Object, required: true }
+  task: { type: Object, required: true },
+  overdue: Boolean
 })
 
 const emit = defineEmits(['toggle', 'remove'])
@@ -17,7 +18,10 @@ const emit = defineEmits(['toggle', 'remove'])
     <RouterLink :to="`/final/tasks/${task.id}`" :class="{ done: task.done }">
       {{ task.title }}
     </RouterLink>
-    <span class="due">{{ task.dueDate ? '期限 ' + task.dueDate : '期限なし' }}</span>
+    <span v-if="task.dueDate" class="due" :class="{ overdue }">
+      {{ overdue ? '期限切れ' : '期限' }} <time :datetime="task.dueDate">{{ task.dueDate }}</time>
+    </span>
+    <span v-else class="due">期限なし</span>
     <button type="button" @click="emit('remove', task.id)">削除</button>
   </li>
 </template>
@@ -51,6 +55,10 @@ a:not(.done) {
 }
 .due {
   font-size: 14px;
+}
+.overdue {
+  color: #b03737;
+  font-weight: bold;
 }
 button {
   margin: 0;

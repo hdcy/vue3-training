@@ -13,9 +13,9 @@ import LikeButton from './components/LikeButton.vue'
 import BaseCard from './components/BaseCard.vue'
 
 const users = ref([
-  { id: 1, name: '佐藤', age: 32, isAdmin: true },
-  { id: 2, name: '鈴木', age: 26, isAdmin: false },
-  { id: 3, name: '高橋', age: 24 } // isAdmin を省略 → default の false
+  { id: 1, name: '佐藤', age: 32, isAdmin: true, department: '開発部'},
+  { id: 2, name: '鈴木', age: 26, isAdmin: false, department: '営業部'},
+  { id: 3, name: '高橋', age: 24, department: '人事部'} // isAdmin を省略 → default の false
 ])
 
 const totalLikes = ref(0)
@@ -32,8 +32,12 @@ function onLike(label) {
   <h1>第7章 コンポーネント</h1>
 
   <h2>1. props（親 → 子）</h2>
-  <UserCard name="田中" :age="40" is-admin />
-  <UserCard v-for="user in users" :key="user.id" :name="user.name" :age="user.age" :is-admin="user.isAdmin" />
+  <UserCard name="田中" :age="40" is-admin department="営業部"/>
+  <UserCard v-for="user in users" :key="user.id"
+    :name="user.name"
+    :age="user.age"
+    :is-admin="user.isAdmin"
+    :department="user.department" />
   <p class="note">
     文字列をそのまま渡すときは <code>name="田中"</code>、変数や数値を渡すときは <code>:age="40"</code> のように
     <code>:</code> を付けます。props 名は template では kebab-case（<code>is-admin</code>）で書くのが慣例です。
@@ -44,11 +48,13 @@ function onLike(label) {
   <LikeButton label="React" @like="onLike" />
   <LikeButton label="Angular" @like="onLike" />
   <p>合計いいね：{{ totalLikes }}（最後に押されたのは「{{ lastLiked || 'まだなし' }}」）</p>
+  <p v-if="totalLikes > 5">いいね数が 5 を超えたら表示</p>
 
   <h2>3. slot（中身の差し込み）</h2>
   <BaseCard>
     <template #header>お知らせ</template>
     <p>12/29・12/30 は Vue 研修です。</p>
+    <template #footer>{{ new Date().toLocaleDateString('ja-JP') }}</template>
   </BaseCard>
   <BaseCard>
     <p>header を渡さないと「タイトルなし」と表示されます。</p>

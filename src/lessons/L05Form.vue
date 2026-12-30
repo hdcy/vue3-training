@@ -6,8 +6,9 @@
 -->
 <script setup>
 import { ref } from 'vue'
+import { useLocalStorage } from '../composables/useLocalStorage.js'
 
-const name = ref('')
+const name = useLocalStorage('vue3-name-memo', '')
 const age = ref(20)
 const comment = ref('')
 const agree = ref(false)

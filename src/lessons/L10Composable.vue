@@ -10,7 +10,7 @@ import { useLocalStorage } from '../composables/useLocalStorage.js'
 
 // 呼ぶたびに別々の状態ができる
 // reactive() で包むと、template で counterA.count と書いても .value なしで値が出る
-const counterA = reactive(useCounter(0))
+const counterA = reactive(useCounter(0,5))
 const counterB = reactive(useCounter(100))
 
 // 分割代入で取り出すこともできる

@@ -6,7 +6,8 @@
 const props = defineProps({
   name: { type: String, required: true },
   age: { type: Number, default: 0 },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { type: Boolean, default: false },
+  department: { type: String, required:true }
 })
 
 // script の中では props.name のように使う（props は子から書き換えてはいけない）
@@ -16,7 +17,7 @@ console.log(`UserCard を作成：${props.name}`)
 <template>
   <div class="card">
     <!-- template の中では props. を省略できる -->
-    <strong>{{ name }}</strong>（{{ age }} 歳）
+    <strong>{{ name }}</strong>（{{ age }} 歳）{{ department }}
     <span v-if="isAdmin" class="badge">管理者</span>
   </div>
 </template>

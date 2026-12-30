@@ -14,12 +14,43 @@ const onlyActive = ref(false)
 // TODO 1: fetch('/data/users.json') でデータを取得し users に入れる
 //   ・取得中は loading を true、終わったら false（try / catch / finally）
 //   ・失敗したら errorMessage にメッセージを入れる
-async function fetchUsers() {}
+// 動きを分かりやすくするため、わざと待つ関数
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+async function fetchUsers(url = '/data/users.json') {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    await wait(800) // 実際の API の待ち時間のつもり
+    const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(`HTTP エラー：${response.status}`)
+    }
+    users.value = await response.json()
+  } catch (error) {
+    errorMessage.value = `データの取得に失敗しました（${error.message}）`
+    users.value = []
+  } finally {
+    loading.value = false // 成功しても失敗しても最後に必ず実行
+  }
+}
 
 // TODO 2: 画面表示時（onMounted）に fetchUsers を呼ぶ
+onMounted(() => {
+  fetchUsers()
+})
 
 // TODO 3: 名前か部署に keyword を含み、onlyActive が true なら active なユーザーだけを返す computed
-const filteredUsers = computed(() => users.value)
+const filteredUsers = computed(() => {
+  const term = keyword.value
+  return users.value.filter(user => {
+    if (onlyActive.value && !user.active) return false
+
+    return user.name.includes(term) ||
+           user.department.includes(term)
+  })
+})
 </script>
 
 <template>
@@ -33,13 +64,16 @@ const filteredUsers = computed(() => users.value)
 
   <div class="toolbar">
     <!-- TODO 4: keyword と onlyActive を v-model で結びつける -->
-    <input placeholder="名前・部署で検索" />
-    <label><input type="checkbox" /> 有効なユーザーのみ</label>
+    <input placeholder="名前・部署で検索" v-model.trim="keyword"/>
+    <label><input type="checkbox" v-model="onlyActive"/> 有効なユーザーのみ</label>
   </div>
 
   <!-- TODO 5: loading / errorMessage / 一覧 を v-if・v-else-if・v-else で出し分ける -->
   <!-- TODO 6: filteredUsers を v-for で表の行として表示し、件数も表示する -->
-  <table>
+  <p>{{ filteredUsers.length }} 件 / 全 {{ users.length }} 件</p>
+  <p v-if="loading">読み込み中…</p>
+  <p v-else-if="errorMessage" class="error">{{ errorMessage }}</p>
+  <table v-else>
     <thead>
       <tr>
         <th>ID</th>
@@ -49,7 +83,15 @@ const filteredUsers = computed(() => users.value)
         <th>状態</th>
       </tr>
     </thead>
-    <tbody></tbody>
+    <tbody>
+      <tr v-for="user in filteredUsers" :key="user.id">
+        <td>{{ user.id }}</td>
+        <td>{{ user.name }}</td>
+        <td>{{ user.department }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.active }}</td>
+      </tr>
+    </tbody>
   </table>
 </template>
 

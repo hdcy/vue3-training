@@ -14,21 +14,34 @@
 import { computed } from 'vue'
 import { useLocalStorage } from '../composables/useLocalStorage.js'
 import { useTasks } from './useTasks.js'
+import { useTaskDates } from './useTaskDates.js'
 import TaskForm from './components/TaskForm.vue'
 import TaskItem from './components/TaskItem.vue'
 
 const { tasks, addTask, removeTask, toggleTask } = useTasks()
+const { isOverdue } = useTaskDates()
 const filters = [
   { value: 'all', label: 'すべて' },
   { value: 'open', label: '未完了' },
   { value: 'done', label: '完了' }
 ]
 const filter = useLocalStorage('vue3-training-task-filter', 'all')
+const sortByDue = useLocalStorage('vue3-training-task-sort-by-due', false)
 
 const filteredTasks = computed(() => {
   if (filter.value === 'open') return tasks.value.filter(task => !task.done)
   if (filter.value === 'done') return tasks.value.filter(task => task.done)
   return tasks.value
+})
+
+const visibleTasks = computed(() => {
+  if (!sortByDue.value) return filteredTasks.value
+
+  return [...filteredTasks.value].sort((a, b) => {
+    if (!a.dueDate) return b.dueDate ? 1 : 0
+    if (!b.dueDate) return -1
+    return a.dueDate.localeCompare(b.dueDate)
+  })
 })
 
 const remainingCount = computed(() => tasks.value.filter(task => !task.done).length)
@@ -55,14 +68,19 @@ function onAdd({ title, dueDate }) {
         {{ option.label }}
       </button>
     </div>
+    <label class="sort">
+      <input type="checkbox" v-model="sortByDue" />
+      期限順に並べる
+    </label>
     <span aria-live="polite">未完了 <strong>{{ remainingCount }}</strong> 件 / 全 {{ tasks.length }} 件</span>
   </div>
 
-  <ul v-if="filteredTasks.length" class="tasks">
+  <ul v-if="visibleTasks.length" class="tasks">
     <TaskItem
-      v-for="task in filteredTasks"
+      v-for="task in visibleTasks"
       :key="task.id"
       :task="task"
+      :overdue="isOverdue(task)"
       @toggle="toggleTask"
       @remove="removeTask"
     />
@@ -90,10 +108,23 @@ function onAdd({ title, dueDate }) {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 8px 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid #dce4e9;
   font-size: 14px;
+}
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  cursor: pointer;
+}
+.sort input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #147853;
 }
 button {
   padding: 7px 14px;

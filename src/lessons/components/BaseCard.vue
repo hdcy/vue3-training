@@ -12,6 +12,9 @@
     <div class="body">
       <slot />
     </div>
+    <footer>
+      <slot name="footer">なし</slot>
+    </footer>
   </div>
 </template>
 
@@ -30,5 +33,11 @@ header {
 }
 .body {
   padding: 8px 12px;
+}
+footer {
+  color: #fff;
+  padding: 4px 12px;
+  font-weight: bold;
+  border-top: 1px solid #42b883;
 }
 </style>

@@ -30,6 +30,7 @@ const user = computed(() => users.find((u) => u.id === Number(props.id)))
   </dl>
   <p v-else class="error">ID {{ id }} のユーザーは存在しません。</p>
 
+  <button @click="router.push(`/router-demo/${Number(props.id) + 1}`)" :disabled="Number(props.id) === users.length">次のユーザーへ</button>
   <button @click="router.back()">← 戻る</button>
   <RouterLink to="/router-demo">一覧へ</RouterLink>
 </template>

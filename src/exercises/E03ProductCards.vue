@@ -7,6 +7,7 @@
 -->
 <script setup>
 import { ref, computed } from 'vue'
+import ProductCard from './components/ProductCard.vue'
 // TODO A: ProductCard を import する
 
 const products = ref([
@@ -47,14 +48,10 @@ function addToCart(id) {
   <div class="grid">
     <!-- TODO B: 下の div.card を丸ごと消し、ProductCard に置き換える -->
     <!-- TODO C: :product で商品を渡し、@add-to-cart で addToCart を呼ぶ -->
-    <div v-for="product in products" :key="product.id" class="card">
-      <h3>{{ product.name }}</h3>
-      <p>{{ product.price.toLocaleString() }} 円</p>
-      <p>在庫：{{ product.stock }}</p>
-      <button :disabled="product.stock === 0" @click="addToCart(product.id)">
-        {{ product.stock === 0 ? '在庫なし' : 'カートに入れる' }}
-      </button>
-    </div>
+    <ProductCard v-for="product in products" :key="product.id"
+     :product="product"
+     @add-to-cart="addToCart"
+     ></ProductCard>
   </div>
 </template>
 

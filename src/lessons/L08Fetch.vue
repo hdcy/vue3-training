@@ -50,7 +50,7 @@ onMounted(() => {
 onUnmounted(() => {
   // 止めないと、別の画面に移動してもタイマーが動き続ける
   console.log('L08Fetch：onUnmounted（タイマー停止）')
-  clearInterval(timerId)
+  // clearInterval(timerId)
 })
 </script>
 
@@ -64,6 +64,7 @@ onUnmounted(() => {
   <h2>2. JSON の取得</h2>
   <button @click="fetchPosts()" :disabled="loading">再読み込み</button>
   <button @click="fetchPosts('/data/not-found.json')" :disabled="loading">わざと失敗させる</button>
+  <p>全{{ posts.length }}件</p>
 
   <p v-if="loading">読み込み中…</p>
   <p v-else-if="errorMessage" class="error">{{ errorMessage }}</p>
