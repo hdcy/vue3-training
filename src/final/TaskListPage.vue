@@ -11,26 +11,121 @@
   参考解答は solutions/final/ フォルダにあります（まずは見ずに挑戦しましょう）。
 -->
 <script setup>
+import { computed } from 'vue'
+import { useLocalStorage } from '../composables/useLocalStorage.js'
 import { useTasks } from './useTasks.js'
+import TaskForm from './components/TaskForm.vue'
+import TaskItem from './components/TaskItem.vue'
 
 const { tasks, addTask, removeTask, toggleTask } = useTasks()
+const filters = [
+  { value: 'all', label: 'すべて' },
+  { value: 'open', label: '未完了' },
+  { value: 'done', label: '完了' }
+]
+const filter = useLocalStorage('vue3-training-task-filter', 'all')
 
-// ここから実装してください
+const filteredTasks = computed(() => {
+  if (filter.value === 'open') return tasks.value.filter(task => !task.done)
+  if (filter.value === 'done') return tasks.value.filter(task => task.done)
+  return tasks.value
+})
+
+const remainingCount = computed(() => tasks.value.filter(task => !task.done).length)
+
+function onAdd({ title, dueDate }) {
+  addTask(title, dueDate)
+  if (filter.value === 'done') filter.value = 'all'
+}
 </script>
 
 <template>
   <h1>最終課題 タスク管理アプリ</h1>
 
-  <ul class="requirements">
-    <li>【必須1】件名（必須）と期限（任意）を入力してタスクを追加できる</li>
-    <li>【必須2】タスクを一覧表示し、完了 / 未完了を切り替え、削除できる</li>
-    <li>【必須3】「すべて / 未完了 / 完了」で表示を切り替えられる</li>
-    <li>【必須4】未完了の件数を表示する</li>
-    <li>【必須5】件名をクリックすると詳細画面（/final/tasks/:id）に移動し、戻れる</li>
-    <li>【必須6】フォームと 1 行分の表示をコンポーネントに分ける（props / emit を使う）</li>
-    <li>【発展】詳細画面でメモを編集できる ／ 期限切れを赤く表示 ／ 期限順の並び替え</li>
-  </ul>
+  <TaskForm @add="onAdd" />
 
-  <p>現在のタスク数：{{ tasks.length }}</p>
-  <!-- ここから実装してください -->
+  <div class="toolbar">
+    <div role="group" aria-label="タスクの絞り込み">
+      <button
+        v-for="option in filters"
+        :key="option.value"
+        :aria-pressed="filter === option.value"
+        @click="filter = option.value"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+    <span aria-live="polite">未完了 <strong>{{ remainingCount }}</strong> 件 / 全 {{ tasks.length }} 件</span>
+  </div>
+
+  <ul v-if="filteredTasks.length" class="tasks">
+    <TaskItem
+      v-for="task in filteredTasks"
+      :key="task.id"
+      :task="task"
+      @toggle="toggleTask"
+      @remove="removeTask"
+    />
+  </ul>
+  <p v-else-if="!tasks.length" class="empty">タスクはまだありません。件名を入力して追加しましょう。</p>
+  <p v-else class="empty">この条件に合うタスクはありません。</p>
+
+  <details>
+    <summary>課題の要件</summary>
+    <ul class="requirements">
+      <li>【必須1】件名（必須）と期限（任意）を入力してタスクを追加できる</li>
+      <li>【必須2】タスクを一覧表示し、完了 / 未完了を切り替え、削除できる</li>
+      <li>【必須3】「すべて / 未完了 / 完了」で表示を切り替えられる</li>
+      <li>【必須4】未完了の件数を表示する</li>
+      <li>【必須5】件名をクリックすると詳細画面（/final/tasks/:id）に移動し、戻れる</li>
+      <li>【必須6】フォームと 1 行分の表示をコンポーネントに分ける（props / emit を使う）</li>
+      <li>【発展】詳細画面でメモを編集できる ／ 期限切れを赤く表示 ／ 期限順の並び替え</li>
+    </ul>
+  </details>
 </template>
+
+<style scoped>
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dce4e9;
+  font-size: 14px;
+}
+button {
+  padding: 7px 14px;
+  border-color: #b0bec5;
+}
+button[aria-pressed="false"]:hover {
+  color: #147853;
+  background: #f0f9f4;
+  border-color: #147853;
+}
+button[aria-pressed="true"] {
+  color: white;
+  background: #147853;
+  border-color: #147853;
+}
+strong {
+  color: #147853;
+  font-size: 20px;
+}
+.tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.empty {
+  text-align: center;
+  color: #586b7b;
+  padding: 24px 0;
+}
+summary {
+  margin-top: 32px;
+  font-size: 14px;
+  cursor: pointer;
+}
+</style>
